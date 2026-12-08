@@ -2,7 +2,8 @@ import processing.core.PApplet;
 import processing.core.PImage;
 
 import java.util.*;
-
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
 /**
  * Represents the 2D World in which this simulation is running.
  * Keeps track of the size of the world, the background image for each
@@ -341,6 +342,28 @@ public final class WorldModel {
 
         this.addEntity(entity);
     }
+
+    /*public static void parseDemon(WorldModel world, String[] properties, Point pt, String id, ImageStore imageStore) {
+        if (properties.length == Demon.DEMON_NUM_PROPERTIES) {
+            Entity entity = new Demon(id, pt, imageStore.getImageList(Demon.DEMON));
+            world.tryAddEntity(entity);
+        }else{
+            throw new IllegalArgumentException(String.format("%s requires %d properties when parsing", Stump.STUMP_KEY, Stump.STUMP_NUM_PROPERTIES));
+        }
+    }*/
+
+    /*public static void parseGate(WorldModel world, String[] properties, Point pt, String id, ImageStore imageStore) {
+        world.addMouseListener(new MouseAdapter(){
+            @Override
+            public void mouseClicked(MouseEvent e){
+                int x = e.getX();
+                int y = e.getY();
+                Entity entity = new Gate(id, pt, imageStore.getImageList(Gate.GATE));
+                world.tryAddEntity(gate);
+            }
+        });
+    }*/
+
 
     /**
      * Helper method for testing. Don't move or modify this method.
