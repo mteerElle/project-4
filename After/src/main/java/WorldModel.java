@@ -343,6 +343,17 @@ public final class WorldModel {
         this.addEntity(entity);
     }
 
+    //should this be here or in the virtual world file, somehow incorporate with the mouse pressed function
+    //add this to the switch statement in the overall parse
+    public static void parseGate(WorldModel world, String[] properties, Point pt, String id, ImageStore imageStore) {
+        if (properties.length == Gate.GATE_NUM_PROPERTIES) {
+            Entity entity = new Gate(id, pt, imageStore.getImageList(Gate.GATE_KEY));
+            world.tryAddEntity(entity);
+        } else{
+            throw new IllegalArgumentException(String.format("%s requires %d properties when parsing", Gate.GATE_KEY, Gate.GATE_NUM_PROPERTIES));
+        }
+    }
+
     /*public static void parseDemon(WorldModel world, String[] properties, Point pt, String id, ImageStore imageStore) {
         if (properties.length == Demon.DEMON_NUM_PROPERTIES) {
             Entity entity = new Demon(id, pt, imageStore.getImageList(Demon.DEMON));
@@ -352,14 +363,6 @@ public final class WorldModel {
         }
     }*/
 
-    public static void parseGate(WorldModel world, String[] properties, Point pt, String id, ImageStore imageStore) {
-        if (properties.length == Gate.GATE_NUM_PROPERTIES) {
-            Entity entity = new Gate(id, pt, imageStore.getImageList(Gate.GATE_KEY));
-            world.tryAddEntity(entity);
-        } else{
-            throw new IllegalArgumentException(String.format("%s requires %d properties when parsing", Gate.GATE_KEY, Gate.GATE_NUM_PROPERTIES));
-        }
-    }
 
     /*public static void parseGate(WorldModel world, String[] properties, Point pt, String id, ImageStore imageStore) {
         world.addMouseListener(new MouseAdapter(){
