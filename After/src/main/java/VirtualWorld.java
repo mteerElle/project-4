@@ -76,6 +76,9 @@ public final class VirtualWorld extends PApplet {
             System.out.println(entity.getId() + ": " + entity.getClass());
         }
 
+        //need to figure out the id of the gate and how to get properties
+        //WorldModel.parseGate(world, properties, pressed, id, ImageStore imageStore);
+
     }
 
     public void scheduleActions(WorldModel world, EventScheduler scheduler, ImageStore imageStore) {
