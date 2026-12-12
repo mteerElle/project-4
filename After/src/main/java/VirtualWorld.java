@@ -68,16 +68,25 @@ public final class VirtualWorld extends PApplet {
     // Be sure to refactor this method as appropriate
     public void mousePressed() {
         Point pressed = mouseToPoint();
-        System.out.println("CLICK! " + pressed.x + ", " + pressed.y);
+        //System.out.println("CLICK! " + pressed.x + ", " + pressed.y);
 
-        Optional<Entity> entityOptional = world.getOccupant(pressed);
+        /*Optional<Entity> entityOptional = world.getOccupant(pressed);
         if (entityOptional.isPresent()) {
             Entity entity = entityOptional.get();
             System.out.println(entity.getId() + ": " + entity.getClass());
+        }*/
+        if (!world.withinBounds(pressed) || world.isOccupied(pressed)) {
+            return;
         }
 
-        //need to figure out the id of the gate and how to get properties
-        //WorldModel.parseGate(world, properties, pressed, id, ImageStore imageStore);
+        Gate g = new Gate(Gate.GATE_KEY, pressed,
+                imageStore.getImageList(Gate.GATE_KEY));
+
+        
+
+        world.tryAddEntity(g);
+
+
 
     }
 
