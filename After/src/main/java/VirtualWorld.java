@@ -26,9 +26,15 @@ public final class VirtualWorld extends PApplet {
     public static final double FASTER_SCALE = 0.25;
     public static final double FASTEST_SCALE = 0.10;
 
+    //for checking half the world
+    //private Set<Point> changedTiles = new HashSet<>();
+    private boolean[][] changed;     // true = this tile's background was already changed
+    private int changedCount = 0;
+
     public String loadFile = "world.sav";
     public long startTimeMillis = 0;
     public double timeScale = 1.0;
+
 
     private  ImageStore imageStore;
     private  WorldModel world;
@@ -46,6 +52,9 @@ public final class VirtualWorld extends PApplet {
         parseCommandLine(ARGS);
         loadImages(IMAGE_LIST_FILE_NAME);
         loadWorld(loadFile, this.imageStore);
+
+        //remembers which ones have been changed
+        this.changed = new boolean[world.getNumRows()][world.getNumCols()];
 
         this.view = new WorldView(VIEW_ROWS, VIEW_COLS, this, world, TILE_WIDTH, TILE_HEIGHT);
         this.scheduler = new EventScheduler();
@@ -70,25 +79,56 @@ public final class VirtualWorld extends PApplet {
         Point pressed = mouseToPoint();
         //System.out.println("CLICK! " + pressed.x + ", " + pressed.y);
 
-        /*Optional<Entity> entityOptional = world.getOccupant(pressed);
+        Optional<Entity> entityOptional = world.getOccupant(pressed);
         if (entityOptional.isPresent()) {
             Entity entity = entityOptional.get();
             System.out.println(entity.getId() + ": " + entity.getClass());
-        }*/
+        }
+
         if (!world.withinBounds(pressed) || world.isOccupied(pressed)) {
+            return;
+        }
+
+        //each block could be 3x3 which is 9, greater than 7, which is what you have to change
+        int startCol = pressed.x - 3 / 2;
+        int startRow = pressed.y - 3 / 2;
+
+        // count how many in-world tiles in this block have not been changed yet
+        int newTiles=0;
+        for (int r=startRow; r<startRow+3;r++) {
+            for (int c=startCol;c<startCol+3;c++) {
+                if (world.withinBounds(new Point(c, r)) && !changed[r][c]) {
+                    newTiles++;
+                }
+            }
+        }
+        // ignore the click if it would push the total past half the world
+        if (changedCount + newTiles > world.getNumRows() * world.getNumCols() / 2) {
+            System.out.println("Half the world has already been changed.");
             return;
         }
 
         Gate g = new Gate(Gate.GATE_KEY, pressed,
                 imageStore.getImageList(Gate.GATE_KEY));
 
-        
-
         world.tryAddEntity(g);
 
-
-
+        changedCount+=newTiles;
+        spawnDemon();
     }
+
+    public void spawnDemon() {
+        //find open point is in world model
+        Optional<Point> p = world.findOpenPoint();
+        if (p.isPresent()) {
+            Demon demon = new Demon(Demon.DEMON_KEY + "_" + p.get().x + "_" + p.get().y,
+                    p.get(), imageStore.getImageList(Demon.DEMON_KEY),
+                    Demon.DEMON_ACTION_PERIOD, Demon.DEMON_ANIMATION_PERIOD);
+            world.addEntity(demon);
+            demon.scheduleActions(scheduler, world, imageStore);
+        }
+    }
+
 
     public void scheduleActions(WorldModel world, EventScheduler scheduler, ImageStore imageStore) {
         for (Entity entity : world.getEntities()) {
